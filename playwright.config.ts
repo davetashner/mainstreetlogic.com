@@ -17,12 +17,12 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: process.env.CI
+  webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
         // --ignore-lock keeps Astro from moving the server to the background
         // when it detects an AI agent, which Playwright reads as a crash
-        command: 'npm run preview -- --ignore-lock',
+        command: 'npm run build && npm run preview -- --ignore-lock',
         url: 'http://localhost:4321',
         reuseExistingServer: !process.env.CI,
       },
