@@ -5,10 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  schedule:
-    # Run weekly on Mondays at 9am UTC to check for outdated deps
-    - cron: '0 9 * * 1'
-  workflow_dispatch: # Allow manual trigger
+  workflow_dispatch: # Manual trigger (no cron schedule so GitHub never disables CI after 60 quiet days)
 
 permissions:
   contents: read
@@ -23,7 +20,7 @@ jobs:
   dependency-health:
     name: Dependency Health Check
     runs-on: ubuntu-latest
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -522,7 +519,7 @@ jobs:
           PUBLIC_CONTACT_API_URL: ${{ needs.deploy-infrastructure.outputs.contact-api-url }}
 
       - name: Create placeholder if no build
-        if: steps.check-artifacts.outputs.has_artifacts == 'false'
+        if: steps.check-package.outputs.has_package == 'false'
         run: |
           mkdir -p dist
           cat > dist/index.html << 'EOF'
